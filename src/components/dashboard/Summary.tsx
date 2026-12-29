@@ -169,7 +169,7 @@ export default function DashboardSummary() {
           {summary.recentTransactions.length === 0 ? (
             <p className="text-gray-500">No recent transactions</p>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-4 max-h-96 overflow-y-auto pr-2">
               {summary.recentTransactions.map((transaction, index) => (
                 <div key={index} className="flex justify-between items-center p-3 border-b">
                   <div className="flex items-center space-x-3">

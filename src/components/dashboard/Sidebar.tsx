@@ -111,6 +111,18 @@ export default function DashboardSidebar({ isAdmin }: SidebarProps) {
             </Link>
           </div>
 
+          {/* Added Notes Section */}
+          <div>
+            <p className="text-slate-400 uppercase text-xs font-semibold mb-2">নোটস (Notes)</p>
+            <Link
+              href="/notes"
+              className="block px-3 py-2 rounded-md hover:bg-indigo-600 transition"
+              onClick={() => isMobile && setIsOpen(false)}
+            >
+              সমস্ত নোটস
+            </Link>
+          </div>
+
           {isAdmin && (
             <div>
               <p className="text-slate-400 uppercase text-xs font-semibold mb-2">Admin</p>

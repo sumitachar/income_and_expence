@@ -18,8 +18,10 @@ export default function IncomeForm() {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
+    console.log("fieldValue",name, value)
     setFormData((prev) => ({ ...prev, [name]: value }))
   }
+  console.log("formData",formData)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

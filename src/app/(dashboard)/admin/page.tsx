@@ -80,7 +80,6 @@ export default function AdminPanel() {
     }
   }, [isOnline])
 
-  // Update the first useEffect to include refreshData in dependencies
   useEffect(() => {
     const handleConnectionChange = () => {
       const status = navigator.onLine
@@ -130,7 +129,7 @@ export default function AdminPanel() {
       window.removeEventListener('online', handleConnectionChange)
       window.removeEventListener('offline', handleConnectionChange)
     }
-  }, [refreshData]) // Added refreshData to dependencies
+  }, [refreshData])
 
   useEffect(() => {
     if (!authUser || (authUser.email !== 'sumitachar89@gmail.com' && !authUser.isAdmin)) {
@@ -138,17 +137,14 @@ export default function AdminPanel() {
       return
     }
 
-    // Update the error handling in fetchData to use proper typing
     const fetchData = async () => {
       try {
         setLoading(true);
 
-        // Verify admin status first
         if (!authUser?.isAdmin && authUser?.email !== 'sumitachar89@gmail.com') {
           throw new Error('Unauthorized access');
         }
 
-        // Fetch users
         const usersQuery = query(collection(db, 'users'));
         const usersSnapshot = await getDocs(usersQuery);
 
@@ -162,7 +158,6 @@ export default function AdminPanel() {
 
         setUsers(usersData);
 
-        // Calculate active users (last 30 days)
         const activeUsers = usersData.filter(u => {
           const lastLoginSeconds = u.lastLogin?.seconds || 0;
           return lastLoginSeconds > Date.now() / 1000 - 2592000;
@@ -174,7 +169,7 @@ export default function AdminPanel() {
           activeUsers
         }));
 
-      } catch (err: unknown) { // Changed from any to unknown
+      } catch (err: unknown) {
         console.error('Fetch error:', err);
         setError(err instanceof Error ? err.message : 'An unknown error occurred');
       } finally {
@@ -220,8 +215,6 @@ export default function AdminPanel() {
       toast.error('Failed to delete user')
     }
   }
-
-
 
   const exportUserReport = () => {
     try {
@@ -352,7 +345,6 @@ export default function AdminPanel() {
           <p className="text-gray-600 mt-1 md:mt-2">Manage system users and view statistics</p>
         </div>
 
-        {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
           <div className="bg-indigo-50 p-4 rounded-lg border border-indigo-100">
             <div className="flex items-center gap-3">
@@ -403,7 +395,6 @@ export default function AdminPanel() {
           </div>
         </div>
 
-        {/* User Management */}
         <div className="mb-8">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
             <h2 className="text-xl font-semibold text-gray-800">User Management</h2>
@@ -490,32 +481,7 @@ export default function AdminPanel() {
               </tbody>
             </table>
           </div>
-        </div>
-
-        {/* System Controls */}
-        <div>
-          <h2 className="text-xl font-semibold text-gray-800 mb-4">System Controls</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <button
-              onClick={refreshData}
-              className="flex items-center gap-3 p-3 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
-            >
-              <ArrowPathIcon className="h-5 w-5 text-gray-600" />
-              <span className="text-sm">Recalculate Statistics</span>
-            </button>
-            <button className="flex items-center gap-3 p-3 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-              <CogIcon className="h-5 w-5 text-gray-600" />
-              <span className="text-sm">System Settings</span>
-            </button>
-            <button
-              onClick={exportUserReport}
-              className="flex items-center gap-3 p-3 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
-            >
-              <ChartBarIcon className="h-5 w-5 text-gray-600" />
-              <span className="text-sm">Generate Full Report</span>
-            </button>
-          </div>
-        </div>
+        </div>       
       </div>
     </div>
   )

@@ -1,10 +1,8 @@
-// In your auth context file
 'use client';
 import { createContext, useContext, useEffect, useState } from 'react';
-import { User as FirebaseUser, getIdTokenResult } from 'firebase/auth';
-import { onAuthStateChanged } from '@/lib/firebase/services';
+import { User as FirebaseUser, getIdTokenResult, getAuth, getIdToken } from 'firebase/auth';
+import { onAuthStateChanged as firebaseOnAuthStateChanged } from '@/lib/firebase/services';
 
-// Define our custom user type that extends Firebase User
 interface AppUser extends FirebaseUser {
   isAdmin: boolean;
 }
@@ -29,7 +27,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   });
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(async (firebaseUser) => {
+    const unsubscribe = firebaseOnAuthStateChanged(async (firebaseUser) => {
       if (firebaseUser) {
         let isAdmin = false;
         const isSpecialAdmin = firebaseUser.email === 'sumitachar89@gmail.com';
@@ -51,7 +49,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           isAdmin = true;
         }
 
-        // Create our custom user object
         const user: AppUser = {
           ...firebaseUser,
           isAdmin
@@ -81,7 +78,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-// Helper function with retry logic
 async function withRetry<T>(fn: () => Promise<T>, retries: number): Promise<T> {
   try {
     return await fn();
@@ -92,7 +88,6 @@ async function withRetry<T>(fn: () => Promise<T>, retries: number): Promise<T> {
   }
 }
 
-// Fallback token parser
 function parseAdminFromToken(token: string): boolean {
   try {
     const payload = JSON.parse(atob(token.split('.')[1]));
@@ -103,3 +98,25 @@ function parseAdminFromToken(token: string): boolean {
 }
 
 export const useAuth = () => useContext(AuthContext);
+
+export const verifySession = async (token?: string): Promise<boolean> => {
+  if (!token) return false;
+  
+  try {
+    const auth = getAuth();
+    const currentUser = auth.currentUser;
+    
+    if (!currentUser) return false;
+    
+    const currentToken = await getIdToken(currentUser);
+    return currentToken === token;
+  } catch (error: unknown) {
+    console.error('Session verification failed:', error instanceof Error ? error.message : 'Unknown error');
+    return false;
+  }
+};
+
+export const onAuthStateChanged = (callback: (user: FirebaseUser | null) => void) => {
+  const auth = getAuth();
+  return auth.onAuthStateChanged(callback);
+};

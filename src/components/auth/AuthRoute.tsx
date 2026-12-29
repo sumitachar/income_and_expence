@@ -34,7 +34,6 @@ export default function AuthRoute({
     );
   }
 
-  // Check if user has access (either not adminOnly, or isAdmin, or is special admin)
   const isSpecialAdmin = user?.email === 'sumitachar89@gmail.com';
   const hasAccess = user && (!adminOnly || isAdmin || isSpecialAdmin);
 
